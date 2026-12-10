@@ -126,22 +126,31 @@ STYLE_CSS = """
 [data-testid="stSidebar"] * { color: #f8fafc !important; }
 [data-testid="stSidebar"] input { color: #0f172a !important; }
 .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
-.banner {
-    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-    padding: 1.4rem 2rem; border-radius: 14px; color: white; margin-bottom: 1.2rem;
+.profile-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+    padding: 1.8rem 2.2rem; border-radius: 16px; color: white; margin-bottom: 1.4rem;
+    box-shadow: 0 10px 25px rgba(30, 58, 138, 0.2);
 }
-.banner h1 { margin: 0; font-size: 1.8rem; color: white; }
-.banner p { margin: 0.25rem 0 0 0; opacity: 0.9; font-size: 0.95rem; }
+.profile-card h1 { margin: 0; font-size: 2rem; font-weight: 700; color: white; }
+.profile-sub { margin: 0.3rem 0 0.7rem 0; font-size: 1.05rem; color: #bfdbfe; font-weight: 500; }
+.profile-bio { margin: 0 0 1rem 0; font-size: 0.95rem; color: #e2e8f0; max-width: 850px; line-height: 1.5; }
+.badge-row a {
+    display: inline-block; background: rgba(255,255,255,0.15); color: #ffffff !important;
+    text-decoration: none; padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.85rem;
+    margin-right: 0.5rem; margin-bottom: 0.3rem; border: 1px solid rgba(255,255,255,0.25);
+}
+.badge-row a:hover { background: rgba(255,255,255,0.3); }
 div[data-testid="stMetric"] {
     background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #2563eb;
     padding: 0.85rem 1rem; border-radius: 10px;
 }
-.card-blue { background: #dbeafe; padding: 1.1rem; border-radius: 14px; border: 1px solid #bfdbfe; }
-.card-amber { background: #fef3c7; padding: 1.1rem; border-radius: 14px; border: 1px solid #fde68a; }
-.card-green { background: #d1fae5; padding: 1.1rem; border-radius: 14px; border: 1px solid #a7f3d0; }
-.card-purple { background: #ede9fe; padding: 1.1rem; border-radius: 14px; border: 1px solid #ddd6fe; }
-.card-slate { background: #e2e8f0; padding: 1.1rem; border-radius: 14px; border: 1px solid #cbd5e1; }
+.card-blue { background: #dbeafe; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #bfdbfe; }
+.card-amber { background: #fef3c7; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #fde68a; }
+.card-green { background: #d1fae5; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #a7f3d0; }
+.card-purple { background: #ede9fe; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #ddd6fe; }
+.card-slate { background: #e2e8f0; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #cbd5e1; }
 </style>
 """
+
 
 

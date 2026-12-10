@@ -6,10 +6,21 @@ import plotly.graph_objects as go
 import streamlit as st
 from loader import STYLE_CSS, load_citers, load_gs, load_wos, merge_sources
 
-st.set_page_config(page_title="Research Impact Studio", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="Research Impact Portfolio", page_icon="🎓", layout="wide")
 st.markdown(STYLE_CSS, unsafe_allow_html=True)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# --- EDIT YOUR PERSONAL PROFILE DETAILS HERE ---
+AUTHOR_NAME = "Dr. Jinfeng Zhang"
+AUTHOR_TITLE = "Researcher • Metal-organic Frameworks, Waste Valorization, Polymer Composites, Flame Retardants"
+AUTHOR_AFFILIATION = "🏛️ Department of Chemical and Petroleum Engineering • University of Calgary"
+AUTHOR_BIO = "Research focused on functional metal-organic frameworks, polymer composites, flame retardants, waste valorization, electrospinning, and advanced biosensing technologies. Explore live citation metrics, publication rankings, and research impact below."
+GS_URL = "https://scholar.google.com/citations?user=gOBwxRMAAAAJ&hl=en"
+WOS_URL = "https://www.webofscience.com/wos/author/record/U-5529-2019"
+ORCID_URL = "https://orcid.org/0000-0003-2267-5765"
+# -----------------------------------------------
+
 GS_PATH, WOS_PATH = os.path.join(BASE_DIR, "gs.csv"), os.path.join(BASE_DIR, "wos.xlsx")
 GS_COLOR, WOS_COLOR = "#2563eb", "#7c3aed"
 
@@ -20,12 +31,11 @@ gs_ok, wos_ok = os.path.exists(GS_PATH), os.path.exists(WOS_PATH)
 citers_df = load_citers(BASE_DIR)
 
 with st.sidebar:
-    st.header("🎛️ Studio Controls")
-    st.success("gs.csv: Connected") if gs_ok else st.error("gs.csv: Missing")
-    st.success("wos.xlsx: Connected") if wos_ok else st.error("wos.xlsx: Missing")
-    st.success(f"citing file: {len(citers_df)} rows") if not citers_df.empty else st.info("citing.xlsx: Optional")
-    start_year = st.number_input("📅 Chart Start Year:", 1990, datetime.now().year, 2017, 1)
+    st.header("🎛️ View Controls")
+    start_year = st.number_input("📅 Start Year:", 1990, datetime.now().year, 2017, 1)
     if st.button("🔄 Refresh Data", use_container_width=True): st.rerun()
+    st.divider()
+    st.caption(f"Last updated: {datetime.now().strftime('%b %Y')}")
 
 if not gs_ok and not wos_ok: st.error("Place gs.csv and wos.xlsx inside " + BASE_DIR); st.stop()
 
@@ -46,7 +56,19 @@ pubs_df["vel_wos"] = (pubs_df["wos_citations"] / pubs_df["age"]).round(2)
 pubs_df["yoy"] = pubs_df["citations_last_12m"] - pubs_df["citations_prev_12m"]
 pubs_df["gap"] = pubs_df["gs_citations"] - pubs_df["wos_citations"]
 
-st.markdown(f'<div class="banner"><h1>🎓 Research Impact & Citation Studio</h1><p>Google Scholar & Web of Science Analytics • {len(pubs_df)} Publications ({start_year}–Present)</p></div>', unsafe_allow_html=True)
+st.markdown(f"""
+<div class="profile-card">
+    <h1>{AUTHOR_NAME}</h1>
+    <div class="profile-sub">{AUTHOR_TITLE}</div>
+    <div style="font-size: 0.95rem; color: #93c5fd; margin-bottom: 0.65rem;">{AUTHOR_AFFILIATION}</div>
+    <div class="profile-bio">{AUTHOR_BIO}</div>
+    <div class="badge-row">
+        <a href="{GS_URL}" target="_blank">🎓 Google Scholar</a>
+        <a href="{WOS_URL}" target="_blank">🔬 Web of Science</a>
+        <a href="{ORCID_URL}" target="_blank">🆔 ORCID Profile</a>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 t_gs, t_wos = int(pubs_df["gs_citations"].sum()), int(pubs_df["wos_citations"].sum())
 c1, c2, c3, c4, c5 = st.columns(5)
@@ -54,10 +76,10 @@ c1.metric("Total Citations (GS / WoS)", f"{t_gs:,} / {t_wos:,}")
 c2.metric("h-index (GS / WoS)", f"{h_index(pubs_df['gs_citations'])} / {h_index(pubs_df['wos_citations'])}")
 c3.metric("i10-index (GS / WoS)", f"{i10_index(pubs_df['gs_citations'])} / {i10_index(pubs_df['wos_citations'])}")
 c4.metric("Avg Velocity", f"{round(pubs_df['vel_gs' if t_gs > 0 else 'vel_wos'].mean(), 1)} / yr")
-c5.metric("Tracked Papers", len(pubs_df))
+c5.metric("Publications", len(pubs_df))
 st.write("")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["📈 Growth & Trends", "🏆 Impact Leaderboard", "🔍 Who Cited Me", "🏛️ Journals", "📋 Raw Data"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["📈 Growth & Trends", "🏆 Publications", "🔍 Who Cited Me", "🏛️ Journals", "📋 Raw Data"])
 
 with tab1:
     st.markdown('<div class="card-blue"><strong>📈 Growth & Yearly Trajectory</strong></div>', unsafe_allow_html=True)
@@ -90,7 +112,7 @@ with tab1:
             st.plotly_chart(px.bar(top_p, x="short", y=["gs_citations", "wos_citations"], barmode="group", title="Top Papers: GS vs WoS", color_discrete_sequence=[GS_COLOR, WOS_COLOR]).update_layout(paper_bgcolor="#dbeafe", plot_bgcolor="#ffffff", height=380), use_container_width=True)
 
 with tab2:
-    st.markdown('<div class="card-amber"><strong>🏆 Publication Impact Leaderboard</strong></div>', unsafe_allow_html=True)
+    st.markdown('<div class="card-amber"><strong>🏆 Publications & Impact Leaderboard</strong></div>', unsafe_allow_html=True)
     sort_by = st.selectbox("Sort Leaderboard By:", ["gs_citations", "wos_citations", "vel_gs", "vel_wos", "yoy", "gap"])
     ranked = pubs_df.sort_values(by=sort_by, ascending=False).reset_index(drop=True)
     ranked.index += 1
