@@ -132,7 +132,7 @@ STYLE_CSS = """
     box-shadow: 0 10px 25px rgba(30, 58, 138, 0.2);
 }
 .profile-card h1 { margin: 0; font-size: 2rem; font-weight: 700; color: white; }
-.profile-sub { margin: 0.3rem 0 0.7rem 0; font-size: 1.05rem; color: #bfdbfe; font-weight: 500; }
+.profile-sub { margin: 0.3rem 0 0.3rem 0; font-size: 1.05rem; color: #bfdbfe; font-weight: 500; }
 .profile-bio { margin: 0 0 1rem 0; font-size: 0.95rem; color: #e2e8f0; max-width: 850px; line-height: 1.5; }
 .badge-row a {
     display: inline-block; background: rgba(255,255,255,0.15); color: #ffffff !important;
@@ -144,6 +144,17 @@ div[data-testid="stMetric"] {
     background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #2563eb;
     padding: 0.85rem 1rem; border-radius: 10px;
 }
+.feat-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #f59e0b;
+    padding: 1rem 1.2rem; border-radius: 12px; height: 100%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+.feat-tag {
+    display: inline-block; background: #fef3c7; color: #92400e; font-size: 0.75rem;
+    font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 12px; margin-bottom: 0.45rem;
+}
+.feat-title { font-weight: 600; font-size: 0.96rem; color: #0f172a; margin-bottom: 0.35rem; line-height: 1.35; }
+.feat-meta { font-size: 0.83rem; color: #475569; }
 .card-blue { background: #dbeafe; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #bfdbfe; }
 .card-amber { background: #fef3c7; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #fde68a; }
 .card-green { background: #d1fae5; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #a7f3d0; }
@@ -151,6 +162,10 @@ div[data-testid="stMetric"] {
 .card-slate { background: #e2e8f0; padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid #cbd5e1; }
 </style>
 """
+def render_profile(name, title, aff, bio, gs, wos, orcid):
+    return f'<div class="profile-card"><h1>{name}</h1><div class="profile-sub">{title}</div><div style="font-size:0.95rem;color:#93c5fd;margin-bottom:0.65rem;">{aff}</div><div class="profile-bio">{bio}</div><div class="badge-row"><a href="{gs}" target="_blank">🎓 Google Scholar</a><a href="{wos}" target="_blank">🔬 Web of Science</a><a href="{orcid}" target="_blank">🆔 ORCID Profile</a></div></div>'
 
-
+def render_feat(pub):
+    link_html = f'<div style="margin-top:0.55rem;"><a href="{pub["url"]}" target="_blank" style="display:inline-block;background:#eff6ff;color:#1d4ed8;text-decoration:none;padding:0.25rem 0.65rem;border-radius:8px;font-size:0.8rem;font-weight:600;border:1px solid #bfdbfe;">🔗 Read Article ↗</a></div>' if pub.get("url") else ""
+    return f'<div class="feat-card" style="margin-bottom:0.8rem;"><div class="feat-tag">{pub["badge"]}</div><div class="feat-title">{pub["title"]}</div><div class="feat-meta"><i>{pub["journal"]}</i> ({pub["pub_year"]})<br><b>GS Cites:</b> {pub["gs_citations"]} &nbsp;|&nbsp; <b>WoS Cites:</b> {pub["wos_citations"]}</div>{link_html}</div>'
 

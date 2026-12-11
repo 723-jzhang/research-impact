@@ -4,14 +4,14 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from loader import STYLE_CSS, load_citers, load_gs, load_wos, merge_sources
+from loader import STYLE_CSS, load_citers, load_gs, load_wos, merge_sources, render_feat, render_profile
 
 st.set_page_config(page_title="Research Impact Portfolio", page_icon="🎓", layout="wide")
 st.markdown(STYLE_CSS, unsafe_allow_html=True)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# --- EDIT YOUR PERSONAL PROFILE DETAILS HERE ---
+# --- 1. EDIT YOUR PERSONAL PROFILE DETAILS ---
 AUTHOR_NAME = "Dr. Jinfeng Zhang"
 AUTHOR_TITLE = "Researcher • Metal-organic Frameworks, Waste Valorization, Polymer Composites, Flame Retardants"
 AUTHOR_AFFILIATION = "🏛️ Department of Chemical and Petroleum Engineering • University of Calgary"
@@ -19,7 +19,15 @@ AUTHOR_BIO = "Research focused on functional metal-organic frameworks, polymer c
 GS_URL = "https://scholar.google.com/citations?user=gOBwxRMAAAAJ&hl=en"
 WOS_URL = "https://www.webofscience.com/wos/author/record/U-5529-2019"
 ORCID_URL = "https://orcid.org/0000-0003-2267-5765"
-# -----------------------------------------------
+
+# --- 2. EDIT YOUR 3-5 SELECTED MASTERPIECES ---
+FEATURED_WORKS = [
+    {"match": "Converting Low-Value", "badge": "🌟 Flagship Work", "url": "https://doi.org/10.1021/acs.est.5c17954"},
+    {"match": "scalable and cost-effective", "badge": "🔥 High Impact","url": "https://doi.org/10.1016/j.nxmate.2026.101696"},
+    {"match": "superprotonic", "badge": "🏆 Most Cited","url": "https://doi.org/10.1021/jacs.7b11364"},
+    {"match": "Cyrene", "badge": "🧪 Flagship Work","url": "https://doi.org/10.1021/acssuschemeng.6b02115"},
+    {"match": "Semiconductor Chip Tailings", "badge": "⚡ Breakthrough","url": "https://doi.org/10.1021/acs.iecr.6c01633"},
+]
 
 GS_PATH, WOS_PATH = os.path.join(BASE_DIR, "gs.csv"), os.path.join(BASE_DIR, "wos.xlsx")
 GS_COLOR, WOS_COLOR = "#2563eb", "#7c3aed"
@@ -56,19 +64,7 @@ pubs_df["vel_wos"] = (pubs_df["wos_citations"] / pubs_df["age"]).round(2)
 pubs_df["yoy"] = pubs_df["citations_last_12m"] - pubs_df["citations_prev_12m"]
 pubs_df["gap"] = pubs_df["gs_citations"] - pubs_df["wos_citations"]
 
-st.markdown(f"""
-<div class="profile-card">
-    <h1>{AUTHOR_NAME}</h1>
-    <div class="profile-sub">{AUTHOR_TITLE}</div>
-    <div style="font-size: 0.95rem; color: #93c5fd; margin-bottom: 0.65rem;">{AUTHOR_AFFILIATION}</div>
-    <div class="profile-bio">{AUTHOR_BIO}</div>
-    <div class="badge-row">
-        <a href="{GS_URL}" target="_blank">🎓 Google Scholar</a>
-        <a href="{WOS_URL}" target="_blank">🔬 Web of Science</a>
-        <a href="{ORCID_URL}" target="_blank">🆔 ORCID Profile</a>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(render_profile(AUTHOR_NAME, AUTHOR_TITLE, AUTHOR_AFFILIATION, AUTHOR_BIO, GS_URL, WOS_URL, ORCID_URL), unsafe_allow_html=True)
 
 t_gs, t_wos = int(pubs_df["gs_citations"].sum()), int(pubs_df["wos_citations"].sum())
 c1, c2, c3, c4, c5 = st.columns(5)
@@ -77,7 +73,28 @@ c2.metric("h-index (GS / WoS)", f"{h_index(pubs_df['gs_citations'])} / {h_index(
 c3.metric("i10-index (GS / WoS)", f"{i10_index(pubs_df['gs_citations'])} / {i10_index(pubs_df['wos_citations'])}")
 c4.metric("Avg Velocity", f"{round(pubs_df['vel_gs' if t_gs > 0 else 'vel_wos'].mean(), 1)} / yr")
 c5.metric("Publications", len(pubs_df))
+
+selected = []
+for item in FEATURED_WORKS:
+    hit = pubs_df[pubs_df["title"].str.contains(item["match"], case=False, na=False)]
+    if not hit.empty:
+        row = hit.iloc[0].to_dict()
+        row["badge"] = item["badge"]
+        row["url"] = item.get("url", "")
+        selected.append(row)
+if not selected:
+    for _, r in pubs_df.sort_values("gs_citations", ascending=False).head(5).iterrows():
+        d = r.to_dict(); d["badge"] = "⭐ Top Cited"; d["url"] = ""; selected.append(d)
+
+st.markdown("### ⭐ Selected Masterpieces & Representative Works")
+for i in range(0, len(selected), 3):
+    row_items = selected[i:i+3]
+    cols = st.columns(3)
+    for j, pub in enumerate(row_items):
+        with cols[j]:
+            st.markdown(render_feat(pub), unsafe_allow_html=True)
 st.write("")
+
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["📈 Growth & Trends", "🏆 Publications", "🔍 Who Cited Me", "🏛️ Journals", "📋 Raw Data"])
 
@@ -127,8 +144,7 @@ with tab3:
         fc = citers_df[citers_df["Year"] >= start_year] if citers_df["Year"].max() > 0 else citers_df
         if q: fc = fc[fc.apply(lambda r: q.lower() in " ".join(r.astype(str)).lower(), axis=1)]
         cl, cr = st.columns([3, 2])
-        with cl:
-            st.dataframe(fc, use_container_width=True, height=420)
+        with cl: st.dataframe(fc, use_container_width=True, height=420)
         with cr:
             tj = fc[fc["Journal"] != "Unknown"]["Journal"].value_counts().head(10).reset_index()
             tj.columns = ["Journal", "Citations"]
@@ -138,11 +154,10 @@ with tab4:
     st.markdown('<div class="card-purple"><strong>🏛️ Journals & Publication Venues</strong></div>', unsafe_allow_html=True)
     j_df = pubs_df[pubs_df["journal"] != "Unknown"].groupby("journal").agg(Papers=("title", "count"), GS=("gs_citations", "sum"), WoS=("wos_citations", "sum")).reset_index().sort_values("GS", ascending=False).head(12)
     ca, cb = st.columns([3, 2])
-    with ca:
-        st.plotly_chart(px.bar(j_df, y="journal", x=["GS", "WoS"], orientation="h", barmode="group", title="Top Journals by Citations", color_discrete_sequence=[GS_COLOR, WOS_COLOR]).update_layout(paper_bgcolor="#ede9fe", plot_bgcolor="#ffffff", yaxis=dict(autorange="reversed"), height=420), use_container_width=True)
-    with cb:
-        st.plotly_chart(px.bar(j_df.head(10), x="Papers", y="journal", orientation="h", title="Papers Published per Journal", color_discrete_sequence=[GS_COLOR]).update_layout(paper_bgcolor="#ede9fe", plot_bgcolor="#ffffff", yaxis=dict(autorange="reversed"), height=420), use_container_width=True)
+    with ca: st.plotly_chart(px.bar(j_df, y="journal", x=["GS", "WoS"], orientation="h", barmode="group", title="Top Journals by Citations", color_discrete_sequence=[GS_COLOR, WOS_COLOR]).update_layout(paper_bgcolor="#ede9fe", plot_bgcolor="#ffffff", yaxis=dict(autorange="reversed"), height=420), use_container_width=True)
+    with cb: st.plotly_chart(px.bar(j_df.head(10), x="Papers", y="journal", orientation="h", title="Papers Published per Journal", color_discrete_sequence=[GS_COLOR]).update_layout(paper_bgcolor="#ede9fe", plot_bgcolor="#ffffff", yaxis=dict(autorange="reversed"), height=420), use_container_width=True)
 
 with tab5:
     st.markdown('<div class="card-slate"><strong>📋 Raw Merged Dataset</strong></div>', unsafe_allow_html=True)
     st.dataframe(pubs_df, use_container_width=True)
+
